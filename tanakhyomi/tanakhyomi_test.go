@@ -1,6 +1,7 @@
 package tanakhyomi_test
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -71,7 +72,7 @@ func TestTanakhYomiRender(t *testing.T) {
 	r, _ := tanakhyomi.New(hd)
 	ev := tanakhyomi.NewTanakhYomiEvent(hd, r)
 	assert.Equal("Isaiah Seder 23 (55:13-58:13)", ev.Render("en"))
-	assert.Equal("Isaiah Seder 23 (55:13-58:13)", ev.Basename())
+	assert.Equal("Isaiah Seder 23", ev.Basename()) // no verses, like Desc
 	// Hebrew uses gematriya for the seder and the verse range.
 	assert.Equal("יְשַׁעְיָהוּ ס׳ כג (נה:יג-נח:יג)", ev.Render("he"))
 	assert.Equal("ישעיהו ס׳ כג (נה:יג-נח:יג)", ev.Render("he-x-NoNikud"))
@@ -118,7 +119,8 @@ func TestTanakhYomiCrossBook(t *testing.T) {
 		assert.True(ok)
 		ev := tanakhyomi.NewTanakhYomiEvent(hd, r)
 		assert.Equal(c.en, ev.Render("en"))
-		assert.Equal(c.en, ev.Basename())
+		base, _, _ := strings.Cut(c.en, " (")
+		assert.Equal(base, ev.Basename())
 		assert.Equal("https://www.sefaria.org/"+c.link+"?lang=bi", ev.URL())
 	}
 	hd := hdate.FromGregorian(2027, time.May, 16)
@@ -130,4 +132,18 @@ func TestTanakhYomiCrossBook(t *testing.T) {
 	r, _ = tanakhyomi.New(hd)
 	ev = tanakhyomi.NewTanakhYomiEvent(hd, r)
 	assert.Equal("תרי עשר ס׳ יב (מיכה ז:כ-נחום ג:יט)", ev.Render("he-x-NoNikud"))
+}
+
+func TestTanakhYomiDescHasNoVerses(t *testing.T) {
+	ev := tanakhyomi.NewTanakhYomiEvent(hdate.New(5787, hdate.Kislev, 1),
+		tanakhyomi.Reading{Name: "Kings", Blatt: "15", Verses: "I Kings 17:24-18:38"})
+	if got, want := ev.Desc(), "Kings Seder 15"; got != want {
+		t.Errorf("Desc() = %q, want %q", got, want)
+	}
+	if got := ev.Basename(); got != "Kings Seder 15" {
+		t.Errorf("Basename() = %q", got)
+	}
+	if got := ev.Render("en"); got != "Kings Seder 15 (I Kings 17:24-18:38)" {
+		t.Errorf("Render(en) = %q", got)
+	}
 }
