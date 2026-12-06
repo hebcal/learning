@@ -3,14 +3,14 @@ package rambam_test
 import (
 	"testing"
 
-	"github.com/hebcal/hdate"
+	"github.com/hebcal/hebcal-go/hdate"
 	"github.com/hebcal/learning/rambam"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestURL(t *testing.T) {
 	assert := assert.New(t)
-	hd := hdate.New(5784, hdate.Nisan, 1)
+	hd := hdate.MustNew(5784, hdate.Nisan, 1)
 
 	ev := rambam.NewDailyRambam1Event(hd, rambam.Reading{Name: "Kings and Wars", Perek: "4"})
 	assert.Equal("https://www.sefaria.org/Mishneh_Torah%2C_Kings_and_Wars.4?lang=bi", ev.URL())
@@ -21,7 +21,7 @@ func TestURL(t *testing.T) {
 
 func TestURL3(t *testing.T) {
 	assert := assert.New(t)
-	hd := hdate.New(5784, hdate.Nisan, 1)
+	hd := hdate.MustNew(5784, hdate.Nisan, 1)
 
 	// Three chapters in the same section collapse to one reading, which
 	// carries a Sefaria URL.

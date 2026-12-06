@@ -17,7 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hebcal/hdate"
+	"github.com/hebcal/hebcal-go/greg"
+	"github.com/hebcal/hebcal-go/hdate"
 	"github.com/hebcal/learning/dafyomi"
 	"github.com/hebcal/learning/nine29"
 	"github.com/hebcal/learning/tanakhyomi"
@@ -38,19 +39,19 @@ func fnv1a(s string) uint32 {
 // block is an inclusive [startAbs, endAbs] range of R.D. days, the number of
 // days it contains, and the expected checksum.
 type block struct {
-	startAbs, endAbs int64
+	startAbs, endAbs greg.RD
 	numDays          int
 	checksum         uint32
 }
 
-func checkBlocks(t *testing.T, blocks []block, serialize func(abs int64) string) {
+func checkBlocks(t *testing.T, blocks []block, serialize func(abs greg.RD) string) {
 	t.Helper()
 	assert := assert.New(t)
 	for _, b := range blocks {
 		var sb []byte
 		n := 0
 		for abs := b.startAbs; abs <= b.endAbs; abs++ {
-			sb = strconv.AppendInt(sb, abs, 10)
+			sb = strconv.AppendInt(sb, int64(abs), 10)
 			sb = append(sb, '\t')
 			sb = append(sb, serialize(abs)...)
 			sb = append(sb, '\n')
@@ -59,16 +60,16 @@ func checkBlocks(t *testing.T, blocks []block, serialize func(abs int64) string)
 		actual := fnv1a(string(sb))
 		// Include the range in the failure message rather than asserting bare numbers
 		assert.Equal(
-			[]string{strconv.FormatInt(b.startAbs, 10), strconv.FormatInt(b.endAbs, 10),
+			[]string{strconv.FormatInt(int64(b.startAbs), 10), strconv.FormatInt(int64(b.endAbs), 10),
 				strconv.Itoa(b.numDays), strconv.FormatUint(uint64(b.checksum), 16)},
-			[]string{strconv.FormatInt(b.startAbs, 10), strconv.FormatInt(b.endAbs, 10),
+			[]string{strconv.FormatInt(int64(b.startAbs), 10), strconv.FormatInt(int64(b.endAbs), 10),
 				strconv.Itoa(n), strconv.FormatUint(uint64(actual), 16)},
 		)
 	}
 }
 
-func serialize929(abs int64) string {
-	r, ok := nine29.New(hdate.FromRD(abs))
+func serialize929(abs greg.RD) string {
+	r, ok := nine29.New(hdate.MustFromRD(abs))
 	if !ok {
 		return "null"
 	}
@@ -76,9 +77,9 @@ func serialize929(abs int64) string {
 		r.Book + "|" + strconv.Itoa(r.BookChap)
 }
 
-func serializeYerushalmi(ed yerushalmi.Edition, name string) func(abs int64) string {
-	return func(abs int64) string {
-		d, err := yerushalmi.New(hdate.FromRD(abs), ed)
+func serializeYerushalmi(ed yerushalmi.Edition, name string) func(abs greg.RD) string {
+	return func(abs greg.RD) string {
+		d, err := yerushalmi.New(hdate.MustFromRD(abs), ed)
 		if err != nil || d.Blatt == 0 {
 			return "null"
 		}
@@ -86,8 +87,8 @@ func serializeYerushalmi(ed yerushalmi.Edition, name string) func(abs int64) str
 	}
 }
 
-func serializeTanakhYomi(abs int64) string {
-	r, ok := tanakhyomi.New(hdate.FromRD(abs))
+func serializeTanakhYomi(abs greg.RD) string {
+	r, ok := tanakhyomi.New(hdate.MustFromRD(abs))
 	if !ok {
 		return "null"
 	}
@@ -182,7 +183,7 @@ func TestDifferentialYerushalmiVilnaAfterRollover(t *testing.T) {
 // every intervening cycle.
 func TestFarFutureYearIsComputable(t *testing.T) {
 	assert := assert.New(t)
-	hd := hdate.FromGregorian(2999, time.June, 15)
+	hd := hdate.MustFromGregorian(2999, time.June, 15)
 
 	daf, err := dafyomi.New(hd)
 	assert.NoError(err)

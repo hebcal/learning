@@ -3,7 +3,7 @@ package yerushalmi_test
 import (
 	"testing"
 
-	"github.com/hebcal/hdate"
+	"github.com/hebcal/hebcal-go/hdate"
 	"github.com/hebcal/learning/dafyomi"
 	"github.com/hebcal/learning/yerushalmi"
 	"github.com/stretchr/testify/assert"
@@ -11,7 +11,7 @@ import (
 
 func TestURL(t *testing.T) {
 	assert := assert.New(t)
-	hd := hdate.New(5784, hdate.Nisan, 1)
+	hd := hdate.MustNew(5784, hdate.Nisan, 1)
 	daf := dafyomi.Daf{Name: "Berakhot", Blatt: 10}
 
 	ev := yerushalmi.NewYerushalmiYomiEvent(hd, daf, yerushalmi.Vilna)

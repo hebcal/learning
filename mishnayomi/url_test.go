@@ -3,14 +3,14 @@ package mishnayomi_test
 import (
 	"testing"
 
-	"github.com/hebcal/hdate"
+	"github.com/hebcal/hebcal-go/hdate"
 	"github.com/hebcal/learning/mishnayomi"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestURL(t *testing.T) {
 	assert := assert.New(t)
-	hd := hdate.New(5784, hdate.Nisan, 1)
+	hd := hdate.MustNew(5784, hdate.Nisan, 1)
 	ev := mishnayomi.NewMishnaYomiEvent(hd, mishnayomi.MishnaPair{
 		{Tractate: "Berakhot", Chap: 3, Verse: 6},
 		{Tractate: "Berakhot", Chap: 4, Verse: 1},

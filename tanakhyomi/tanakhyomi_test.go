@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hebcal/hdate"
+	"github.com/hebcal/hebcal-go/hdate"
 	"github.com/hebcal/learning/tanakhyomi"
 	"github.com/stretchr/testify/assert"
 )
@@ -13,32 +13,32 @@ import (
 func TestTanakhYomi(t *testing.T) {
 	assert := assert.New(t)
 
-	r, ok := tanakhyomi.New(hdate.FromGregorian(2021, time.February, 28))
+	r, ok := tanakhyomi.New(hdate.MustFromGregorian(2021, time.February, 28))
 	assert.True(ok)
 	assert.Equal(tanakhyomi.Reading{Name: "Isaiah", Blatt: "23", Verses: "55:13-58:13"}, r)
 
 	// Skipped on Shabbat
-	_, ok = tanakhyomi.New(hdate.FromGregorian(2020, time.October, 17))
+	_, ok = tanakhyomi.New(hdate.MustFromGregorian(2020, time.October, 17))
 	assert.False(ok)
 
 	// Composite book: Minor Prophets seder embeds the sub-book
-	r, _ = tanakhyomi.New(hdate.FromGregorian(2021, time.June, 2))
+	r, _ = tanakhyomi.New(hdate.MustFromGregorian(2021, time.June, 2))
 	assert.Equal(tanakhyomi.Reading{Name: "Minor Prophets", Blatt: "15", Verses: "Zephaniah 3:20-Haggai 2:22"}, r)
 
 	// "Before 23 Tishrei" Chronicles tail branch
-	r, _ = tanakhyomi.New(hdate.FromGregorian(2021, time.September, 22))
+	r, _ = tanakhyomi.New(hdate.MustFromGregorian(2021, time.September, 22))
 	assert.Equal(tanakhyomi.Reading{Name: "Chronicles", Blatt: "21", Verses: "II Chronicles 26:2-29:10"}, r)
 }
 
 func TestTanakhYomiBeforeStart(t *testing.T) {
-	_, ok := tanakhyomi.New(hdate.FromGregorian(1948, time.October, 25))
+	_, ok := tanakhyomi.New(hdate.MustFromGregorian(1948, time.October, 25))
 	assert.False(t, ok)
 }
 
 func TestTanakhYomiBookTransition(t *testing.T) {
 	assert := assert.New(t)
 	first := func(y int, m time.Month, d int) string {
-		r, ok := tanakhyomi.New(hdate.FromGregorian(y, m, d))
+		r, ok := tanakhyomi.New(hdate.MustFromGregorian(y, m, d))
 		assert.True(ok)
 		return r.Name + " " + r.Blatt
 	}
@@ -60,7 +60,7 @@ func TestTanakhYomiLongJoshua(t *testing.T) {
 		{9, tanakhyomi.Reading{Name: "Joshua", Blatt: "5", Verses: "8:33-10:7"}},
 	}
 	for _, c := range cases {
-		r, ok := tanakhyomi.New(hdate.FromGregorian(2026, time.October, c.d))
+		r, ok := tanakhyomi.New(hdate.MustFromGregorian(2026, time.October, c.d))
 		assert.True(ok)
 		assert.Equal(c.want, r, "2026-10-%02d", c.d)
 	}
@@ -68,7 +68,7 @@ func TestTanakhYomiLongJoshua(t *testing.T) {
 
 func TestTanakhYomiRender(t *testing.T) {
 	assert := assert.New(t)
-	hd := hdate.FromGregorian(2021, time.February, 28)
+	hd := hdate.MustFromGregorian(2021, time.February, 28)
 	r, _ := tanakhyomi.New(hd)
 	ev := tanakhyomi.NewTanakhYomiEvent(hd, r)
 	assert.Equal("Isaiah Seder 23 (55:13-58:13)", ev.Render("en"))
@@ -77,19 +77,19 @@ func TestTanakhYomiRender(t *testing.T) {
 	assert.Equal("יְשַׁעְיָהוּ ס׳ כג (נה:יג-נח:יג)", ev.Render("he"))
 	assert.Equal("ישעיהו ס׳ כג (נה:יג-נח:יג)", ev.Render("he-x-NoNikud"))
 
-	hd2 := hdate.FromGregorian(2021, time.June, 2)
+	hd2 := hdate.MustFromGregorian(2021, time.June, 2)
 	r2, _ := tanakhyomi.New(hd2)
 	ev2 := tanakhyomi.NewTanakhYomiEvent(hd2, r2)
 	assert.Equal("Minor Prophets Seder 15 (Zephaniah 3:20-Haggai 2:22)", ev2.Render("en"))
 	assert.Equal("תְּרֵי עֲשַׂר ס׳ טו (צְפַנְיָה ג:כ-חַגַּי ב:כב)", ev2.Render("he"))
 
-	hd3 := hdate.FromGregorian(2021, time.September, 22)
+	hd3 := hdate.MustFromGregorian(2021, time.September, 22)
 	r3, _ := tanakhyomi.New(hd3)
 	ev3 := tanakhyomi.NewTanakhYomiEvent(hd3, r3)
 	assert.Equal("Chronicles Seder 21 (II Chronicles 26:2-29:10)", ev3.Render("en"))
 	assert.Equal("דִברֵי הַיָמִים ס׳ כא (דִברֵי הַיָמִים ב׳ כו:ב-כט:י)", ev3.Render("he"))
 
-	hd4 := hdate.FromGregorian(2026, time.October, 7)
+	hd4 := hdate.MustFromGregorian(2026, time.October, 7)
 	r4, _ := tanakhyomi.New(hd4)
 	ev4 := tanakhyomi.NewTanakhYomiEvent(hd4, r4)
 	assert.Equal("Joshua Seder 4.1 (6:27-7:26)", ev4.Render("en"))
@@ -114,7 +114,7 @@ func TestTanakhYomiCrossBook(t *testing.T) {
 		{2027, time.June, 4, "Minor Prophets Seder 21 (Zechariah 14:21-Malachi 3:24)", "Zechariah.14.21"},
 	}
 	for _, c := range cases {
-		hd := hdate.FromGregorian(c.y, c.m, c.d)
+		hd := hdate.MustFromGregorian(c.y, c.m, c.d)
 		r, ok := tanakhyomi.New(hd)
 		assert.True(ok)
 		ev := tanakhyomi.NewTanakhYomiEvent(hd, r)
@@ -123,19 +123,19 @@ func TestTanakhYomiCrossBook(t *testing.T) {
 		assert.Equal(base, ev.Basename())
 		assert.Equal("https://www.sefaria.org/"+c.link+"?lang=bi", ev.URL())
 	}
-	hd := hdate.FromGregorian(2027, time.May, 16)
+	hd := hdate.MustFromGregorian(2027, time.May, 16)
 	r, _ := tanakhyomi.New(hd)
 	ev := tanakhyomi.NewTanakhYomiEvent(hd, r)
 	assert.Equal("תרי עשר ס׳ ד (הושע יד:ו-יואל ב:כו)", ev.Render("he-x-NoNikud"))
 	// Nahum is absent from the locales package
-	hd = hdate.FromGregorian(2027, time.May, 25)
+	hd = hdate.MustFromGregorian(2027, time.May, 25)
 	r, _ = tanakhyomi.New(hd)
 	ev = tanakhyomi.NewTanakhYomiEvent(hd, r)
 	assert.Equal("תרי עשר ס׳ יב (מיכה ז:כ-נחום ג:יט)", ev.Render("he-x-NoNikud"))
 }
 
 func TestTanakhYomiDescHasNoVerses(t *testing.T) {
-	ev := tanakhyomi.NewTanakhYomiEvent(hdate.New(5787, hdate.Kislev, 1),
+	ev := tanakhyomi.NewTanakhYomiEvent(hdate.MustNew(5787, hdate.Kislev, 1),
 		tanakhyomi.Reading{Name: "Kings", Blatt: "15", Verses: "I Kings 17:24-18:38"})
 	if got, want := ev.Desc(), "Kings Seder 15"; got != want {
 		t.Errorf("Desc() = %q, want %q", got, want)

@@ -3,14 +3,14 @@ package dafyomi_test
 import (
 	"testing"
 
-	"github.com/hebcal/hdate"
+	"github.com/hebcal/hebcal-go/hdate"
 	"github.com/hebcal/learning/dafyomi"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestURL(t *testing.T) {
 	assert := assert.New(t)
-	hd := hdate.New(5784, hdate.Nisan, 1)
+	hd := hdate.MustNew(5784, hdate.Nisan, 1)
 	cases := []struct {
 		daf  dafyomi.Daf
 		want string

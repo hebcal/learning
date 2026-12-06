@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hebcal/hdate"
+	"github.com/hebcal/hebcal-go/hdate"
 	"github.com/hebcal/learning/pirkeiavot"
 	"github.com/stretchr/testify/assert"
 )
@@ -14,14 +14,14 @@ import (
 // the makeSaturdays helper in the @hebcal/learning test suite. A nil entry
 // represents a skipped Shabbat.
 func collect(year int, il bool) [][]int {
-	pesach7 := hdate.New(year, hdate.Nisan, 21)
+	pesach7 := hdate.MustNew(year, hdate.Nisan, 21)
 	fs := pesach7.OnOrAfter(time.Saturday)
 	firstSat := fs.Abs()
-	rh := hdate.New(year+1, hdate.Tishrei, 1)
+	rh := hdate.MustNew(year+1, hdate.Tishrei, 1)
 	erevRH := rh.Abs() - 1
 	var out [][]int
 	for abs := firstSat; abs <= erevRH; abs += 7 {
-		r, ok := pirkeiavot.New(hdate.FromRD(abs), il)
+		r, ok := pirkeiavot.New(hdate.MustFromRD(abs), il)
 		if !ok {
 			out = append(out, nil)
 		} else {
@@ -61,7 +61,7 @@ func TestPirkeiAvot5783Israel(t *testing.T) {
 
 func TestPirkeiAvotNotShabbat(t *testing.T) {
 	// A weekday is never a Pirkei Avot Shabbat.
-	_, ok := pirkeiavot.New(hdate.New(5784, hdate.Nisan, 24), true) // Thursday
+	_, ok := pirkeiavot.New(hdate.MustNew(5784, hdate.Nisan, 24), true) // Thursday
 	assert.False(t, ok)
 }
 
@@ -74,14 +74,14 @@ func TestPirkeiAvotNotShabbat(t *testing.T) {
 // modulo, so New now returns the correct reading. Modern (positive R.D.)
 // dates are unaffected by the fix.
 func TestPirkeiAvotNegativeRataDie(t *testing.T) {
-	r, ok := pirkeiavot.New(hdate.New(3759, hdate.Nisan, 24), true)
+	r, ok := pirkeiavot.New(hdate.MustNew(3759, hdate.Nisan, 24), true)
 	assert.True(t, ok)
 	assert.Equal(t, []int{1}, r)
 }
 
 func TestPirkeiAvotRender(t *testing.T) {
-	ev2 := pirkeiavot.NewPirkeiAvotSummerEvent(hdate.New(5783, hdate.Elul, 9), []int{2})
-	ev34 := pirkeiavot.NewPirkeiAvotSummerEvent(hdate.New(5783, hdate.Elul, 16), []int{3, 4})
+	ev2 := pirkeiavot.NewPirkeiAvotSummerEvent(hdate.MustNew(5783, hdate.Elul, 9), []int{2})
+	ev34 := pirkeiavot.NewPirkeiAvotSummerEvent(hdate.MustNew(5783, hdate.Elul, 16), []int{3, 4})
 	assert.Equal(t, "Pirkei Avot 2", ev2.Render("en"))
 	assert.Equal(t, "Pirkei Avot 3-4", ev34.Render("en"))
 	assert.Equal(t, "Pirkei Avot 3-4", ev34.Basename())

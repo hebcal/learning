@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hebcal/hdate"
+	"github.com/hebcal/hebcal-go/hdate"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -16,11 +16,11 @@ func hd2iso(hd hdate.HDate) string {
 
 func TestYerushalmiYomiSchottenstein(t *testing.T) {
 	actual := make([]string, 0, 1563)
-	start := hdate.FromGregorian(2022, time.November, 14)
-	end := hdate.FromGregorian(2028, time.August, 7)
+	start := hdate.MustFromGregorian(2022, time.November, 14)
+	end := hdate.MustFromGregorian(2028, time.August, 7)
 	endAbs := end.Abs()
 	for abs := start.Abs(); abs <= endAbs; abs++ {
-		hd := hdate.FromRD(abs)
+		hd := hdate.MustFromRD(abs)
 		daf := mustNew(hd, Schottenstein)
 		actual = append(actual, hd2iso(hd)+","+daf.String())
 	}

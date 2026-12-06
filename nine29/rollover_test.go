@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hebcal/greg"
-	"github.com/hebcal/hdate"
+	"github.com/hebcal/hebcal-go/greg"
+	"github.com/hebcal/hebcal-go/hdate"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -20,26 +20,26 @@ import (
 // 1298 and the next cycle opening the Sunday after.
 func TestCycleBoundaries(t *testing.T) {
 	assert := assert.New(t)
-	for cycle := int64(0); cycle < 300; cycle++ {
+	for cycle := greg.RD(0); cycle < 300; cycle++ {
 		start := nine29StartCycle2 + cycle*1302
-		assert.Equal(int64(0), start%7) // Sunday
+		assert.Equal(greg.RD(0), start%7) // Sunday
 
-		first, ok := New(hdate.FromRD(start))
+		first, ok := New(hdate.MustFromRD(start))
 		assert.True(ok)
 		assert.Equal(1, first.CycleChap)
 		assert.Equal(2+int(cycle), first.CycleNum)
 		assert.Equal("Genesis", first.Book)
 		assert.Equal(1, first.BookChap)
 
-		last, ok := New(hdate.FromRD(start + 1298))
+		last, ok := New(hdate.MustFromRD(start + 1298))
 		assert.True(ok)
 		assert.Equal(Total929Chapters, last.CycleChap)
 		assert.Equal(2+int(cycle), last.CycleNum)
-		assert.Equal(int64(3), (start+1298)%7) // Wednesday
+		assert.Equal(greg.RD(3), (start+1298)%7) // Wednesday
 
 		// Thursday through Saturday after the last chapter have no reading
-		for d := int64(1299); d <= 1301; d++ {
-			_, ok := New(hdate.FromRD(start + d))
+		for d := greg.RD(1299); d <= 1301; d++ {
+			_, ok := New(hdate.MustFromRD(start + d))
 			assert.False(ok)
 		}
 	}
@@ -50,23 +50,23 @@ func TestCycleBoundaries(t *testing.T) {
 // reaching chapter 929.
 func TestCycle1TruncatedAtHistoricalEnd(t *testing.T) {
 	assert := assert.New(t)
-	first, ok := New(hdate.FromRD(Nine29Start))
+	first, ok := New(hdate.MustFromRD(Nine29Start))
 	assert.True(ok)
 	assert.Equal(1, first.CycleNum)
 	assert.Equal(1, first.CycleChap)
 
-	lastAbs := greg.ToRD(2018, time.April, 18)
-	last, ok := New(hdate.FromRD(lastAbs))
+	lastAbs := greg.MustToRD(2018, time.April, 18)
+	last, ok := New(hdate.MustFromRD(lastAbs))
 	assert.True(ok)
 	assert.Equal(1, last.CycleNum)
 	assert.Equal(869, last.CycleChap)
-	_, ok = New(hdate.FromRD(lastAbs + 1))
+	_, ok = New(hdate.MustFromRD(lastAbs + 1))
 	assert.False(ok)
 
 	// Gap until cycle 2 opens
-	_, ok = New(hdate.FromRD(nine29StartCycle2 - 1))
+	_, ok = New(hdate.MustFromRD(nine29StartCycle2 - 1))
 	assert.False(ok)
-	second, ok := New(hdate.FromRD(nine29StartCycle2))
+	second, ok := New(hdate.MustFromRD(nine29StartCycle2))
 	assert.True(ok)
 	assert.Equal(2, second.CycleNum)
 }
@@ -79,7 +79,7 @@ func TestNeverSkipsOrRepeatsAChapter(t *testing.T) {
 	cycle := 2
 	start := nine29StartCycle2
 	for abs := start; abs < start+40*366; abs++ {
-		r, ok := New(hdate.FromRD(abs))
+		r, ok := New(hdate.MustFromRD(abs))
 		if !ok {
 			continue
 		}

@@ -3,14 +3,14 @@ package nine29_test
 import (
 	"testing"
 
-	"github.com/hebcal/hdate"
+	"github.com/hebcal/hebcal-go/hdate"
 	"github.com/hebcal/learning/nine29"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestURL(t *testing.T) {
 	assert := assert.New(t)
-	hd := hdate.New(5784, hdate.Nisan, 1)
+	hd := hdate.MustNew(5784, hdate.Nisan, 1)
 	cases := []struct {
 		reading nine29.Reading
 		want    string

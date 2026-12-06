@@ -3,14 +3,14 @@ package tanakhyomi_test
 import (
 	"testing"
 
-	"github.com/hebcal/hdate"
+	"github.com/hebcal/hebcal-go/hdate"
 	"github.com/hebcal/learning/tanakhyomi"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestURL(t *testing.T) {
 	assert := assert.New(t)
-	hd := hdate.New(5784, hdate.Nisan, 1)
+	hd := hdate.MustNew(5784, hdate.Nisan, 1)
 	cases := []struct {
 		reading tanakhyomi.Reading
 		want    string

@@ -4,18 +4,18 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hebcal/hdate"
+	"github.com/hebcal/hebcal-go/hdate"
 	"github.com/hebcal/learning/nine29"
 	"github.com/stretchr/testify/assert"
 )
 
 func read(t *testing.T, y int, m time.Month, d int) (nine29.Reading, bool) {
 	t.Helper()
-	return nine29.New(hdate.FromGregorian(y, m, d))
+	return nine29.New(hdate.MustFromGregorian(y, m, d))
 }
 
 func TestNine29Start(t *testing.T) {
-	hd := hdate.FromRD(nine29.Nine29Start)
+	hd := hdate.MustFromRD(nine29.Nine29Start)
 	assert.Equal(t, time.Sunday, hd.Weekday())
 	y, m, d := hd.Greg()
 	assert.Equal(t, 2014, y)
@@ -57,7 +57,7 @@ func TestNine29CycleTransition(t *testing.T) {
 	assert := assert.New(t)
 
 	// Day after the historical end of cycle 1 is in the gap: no reading.
-	_, ok := nine29.New(hdate.FromRD(nine29.Nine29Start)) // sanity
+	_, ok := nine29.New(hdate.MustFromRD(nine29.Nine29Start)) // sanity
 	assert.True(ok)
 	_, ok = read(t, 2018, time.April, 19) // gap to cycle 2
 	assert.False(ok)
@@ -86,7 +86,7 @@ func TestNine29CycleTransition(t *testing.T) {
 }
 
 func TestNine29Render(t *testing.T) {
-	hd := hdate.FromGregorian(2014, time.December, 21)
+	hd := hdate.MustFromGregorian(2014, time.December, 21)
 	r, _ := nine29.New(hd)
 	ev := nine29.NewNine29Event(hd, r)
 	assert.Equal(t, "Genesis 1 (1)", ev.Render("en"))

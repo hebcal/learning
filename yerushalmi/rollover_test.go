@@ -9,8 +9,8 @@ package yerushalmi
 import (
 	"testing"
 
-	"github.com/hebcal/greg"
-	"github.com/hebcal/hdate"
+	"github.com/hebcal/hebcal-go/greg"
+	"github.com/hebcal/hebcal-go/hdate"
 	"github.com/hebcal/learning/dafyomi"
 	"github.com/stretchr/testify/assert"
 )
@@ -21,19 +21,19 @@ import (
 func TestVilnaRollover2172(t *testing.T) {
 	assert := assert.New(t)
 	const abs = 793162
-	hd := hdate.FromRD(abs)
+	hd := hdate.MustFromRD(abs)
 	assert.Equal("18 Av 5932", hd.String())
-	assert.Equal(int64(abs), greg.ToRD(2172, 8, 8))
+	assert.Equal(greg.RD(abs), greg.MustToRD(2172, 8, 8))
 
 	// A new cycle begins on this day rather than blowing up.
 	assert.Equal(dafyomi.Daf{Name: "Berakhot", Blatt: 1}, mustNew(hd, Vilna))
-	assert.Equal(int64(abs), cycleStart(Vilna, abs))
+	assert.Equal(greg.RD(abs), cycleStart(Vilna, abs))
 
 	// The preceding day is the last daf of the outgoing cycle.
-	assert.Equal(dafyomi.Daf{Name: "Niddah", Blatt: 13}, mustNew(hdate.FromRD(abs-1), Vilna))
+	assert.Equal(dafyomi.Daf{Name: "Niddah", Blatt: 13}, mustNew(hdate.MustFromRD(abs-1), Vilna))
 
 	// ...and the days after continue in order.
-	assert.Equal(dafyomi.Daf{Name: "Berakhot", Blatt: 2}, mustNew(hdate.FromRD(abs+1), Vilna))
+	assert.Equal(dafyomi.Daf{Name: "Berakhot", Blatt: 2}, mustNew(hdate.MustFromRD(abs+1), Vilna))
 }
 
 // TestVilnaRollover2420 covers the second date where the old cycle walk broke
@@ -41,8 +41,8 @@ func TestVilnaRollover2172(t *testing.T) {
 func TestVilnaRollover2420(t *testing.T) {
 	assert := assert.New(t)
 	const abs = 883792
-	assert.Equal("20 Tishrei 6181", hdate.FromRD(abs).String())
-	assert.NotEqual(0, mustNew(hdate.FromRD(abs), Vilna).Blatt)
+	assert.Equal("20 Tishrei 6181", hdate.MustFromRD(abs).String())
+	assert.NotEqual(0, mustNew(hdate.MustFromRD(abs), Vilna).Blatt)
 }
 
 // TestVilnaEveryCycleBoundaryIsBerakhot1 walks 200 consecutive cycles and
@@ -54,18 +54,18 @@ func TestVilnaEveryCycleBoundaryIsBerakhot1(t *testing.T) {
 	assert.Equal(1554, numDapim)
 	abs := VilnaStartRD
 	for cycle := 0; cycle < 200; cycle++ {
-		assert.Equal(dafyomi.Daf{Name: "Berakhot", Blatt: 1}, mustNew(hdate.FromRD(abs), Vilna))
+		assert.Equal(dafyomi.Daf{Name: "Berakhot", Blatt: 1}, mustNew(hdate.MustFromRD(abs), Vilna))
 		assert.Equal(abs, cycleStart(Vilna, abs))
 		if cycle > 0 {
 			// find the previous reading day (skipping YK / Tisha B'Av)
 			prev := abs - 1
-			for mustNew(hdate.FromRD(prev), Vilna).Blatt == 0 {
+			for mustNew(hdate.MustFromRD(prev), Vilna).Blatt == 0 {
 				prev--
 			}
-			assert.Equal(dafyomi.Daf{Name: "Niddah", Blatt: 13}, mustNew(hdate.FromRD(prev), Vilna))
+			assert.Equal(dafyomi.Daf{Name: "Niddah", Blatt: 13}, mustNew(hdate.MustFromRD(prev), Vilna))
 		}
 		// advance past the end of this cycle
-		next := abs + int64(numDapim)
+		next := abs + greg.RD(numDapim)
 		for cycleStart(Vilna, next) == abs {
 			next++
 		}
@@ -81,8 +81,8 @@ func TestVilnaEveryCycleBoundaryIsBerakhot1(t *testing.T) {
 func TestNumSpecialDaysBoundaries(t *testing.T) {
 	assert := assert.New(t)
 	for year := 5750; year < 6250; year++ {
-		rh := hdate.ToRD(year, hdate.Tishrei, 1)
-		nextRh := hdate.ToRD(year+1, hdate.Tishrei, 1)
+		rh := hdate.MustToRD(year, hdate.Tishrei, 1)
+		nextRh := hdate.MustToRD(year+1, hdate.Tishrei, 1)
 		assert.Equal(2, numSpecialDays(Vilna, rh, nextRh-1))
 	}
 	// Schottenstein never skips

@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hebcal/hdate"
 	"github.com/hebcal/hebcal-go/dailylearning"
+	"github.com/hebcal/hebcal-go/hdate"
 	"github.com/stretchr/testify/assert"
 
 	_ "github.com/hebcal/learning"
@@ -17,7 +17,7 @@ type memoer interface{ Memo(string) string }
 // TestRenderBrief checks the brief renderings, the form @hebcal/learning's
 // renderBrief() gives, against reference values from that package.
 func TestRenderBrief(t *testing.T) {
-	jan1 := hdate.FromGregorian(2025, time.January, 1)
+	jan1 := hdate.MustFromGregorian(2025, time.January, 1)
 	tests := []struct {
 		name, locale, render, brief string
 	}{
@@ -44,7 +44,7 @@ func TestRenderBrief(t *testing.T) {
 // TestMemo checks the memos against @hebcal/learning's.
 func TestMemo(t *testing.T) {
 	memo := func(name string, gd time.Time) string {
-		ev := dailylearning.Lookup(name, hdate.FromTime(gd), false)
+		ev := dailylearning.Lookup(name, hdate.MustFromGregorian(gd.Date()), false)
 		m, ok := ev.(memoer)
 		if !ok {
 			t.Fatalf("%s has no Memo", name)

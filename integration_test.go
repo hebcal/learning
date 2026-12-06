@@ -11,9 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hebcal/hdate"
 	"github.com/hebcal/hebcal-go/dailylearning"
 	"github.com/hebcal/hebcal-go/event"
+	"github.com/hebcal/hebcal-go/greg"
+	"github.com/hebcal/hebcal-go/hdate"
 	"github.com/hebcal/hebcal-go/hebcal"
 	"github.com/stretchr/testify/assert"
 
@@ -30,18 +31,18 @@ func TestRegistry(t *testing.T) {
 		dailylearning.Calendars(),
 	)
 
-	ev := dailylearning.Lookup("929", hdate.FromGregorian(2014, time.December, 21), false)
+	ev := dailylearning.Lookup("929", hdate.MustFromGregorian(2014, time.December, 21), false)
 	assert.Equal("Genesis 1 (1)", ev.Render("en"))
 	assert.Equal(event.DailyLearning, ev.Flags())
 
-	ev = dailylearning.Lookup("rambam1", hdate.FromGregorian(1987, time.February, 1), false)
+	ev = dailylearning.Lookup("rambam1", hdate.MustFromGregorian(1987, time.February, 1), false)
 	assert.Equal("Kings and Wars 4", ev.Render("en"))
 
-	ev = dailylearning.Lookup("rambam3", hdate.FromGregorian(2020, time.July, 9), false)
+	ev = dailylearning.Lookup("rambam3", hdate.MustFromGregorian(2020, time.July, 9), false)
 	assert.Equal("Kings and Wars 10-12", ev.Render("en"))
 
 	// Case-insensitive lookups also work.
-	assert.NotNil(dailylearning.Lookup("Rambam1", hdate.FromGregorian(1987, time.February, 1), false))
+	assert.NotNil(dailylearning.Lookup("Rambam1", hdate.MustFromGregorian(1987, time.February, 1), false))
 }
 
 func hd2iso(hd hdate.HDate) string {
@@ -63,10 +64,10 @@ func checkEvents(t *testing.T, locale string, opts *hebcal.Options, want []strin
 
 func TestHebrewCalendarMishnaYomiOnly(t *testing.T) {
 	opts := &hebcal.Options{
-		Start:      hdate.New(5782, hdate.Kislev, 23),
-		End:        hdate.New(5782, hdate.Kislev, 29),
-		MishnaYomi: true,
-		NoHolidays: true,
+		Start:         hdate.MustNew(5782, hdate.Kislev, 23),
+		End:           hdate.MustNew(5782, hdate.Kislev, 29),
+		DailyLearning: []string{"mishnaYomi"},
+		NoHolidays:    true,
 	}
 	checkEvents(t, "en", opts, []string{
 		"2021-11-27 Tevul Yom 4:2-3",
@@ -81,10 +82,10 @@ func TestHebrewCalendarMishnaYomiOnly(t *testing.T) {
 
 func TestHebrewCalendarYYomi(t *testing.T) {
 	opts := &hebcal.Options{
-		NoHolidays:     true,
-		YerushalmiYomi: true,
-		Start:          hdate.New(5783, hdate.Cheshvan, 18),
-		End:            hdate.New(5783, hdate.Cheshvan, 23),
+		NoHolidays:    true,
+		DailyLearning: []string{"yerushalmi-vilna"},
+		Start:         hdate.MustNew(5783, hdate.Cheshvan, 18),
+		End:           hdate.MustNew(5783, hdate.Cheshvan, 23),
 	}
 	checkEvents(t, "en", opts, []string{
 		"2022-11-12 Yerushalmi Niddah 12",
@@ -98,11 +99,10 @@ func TestHebrewCalendarYYomi(t *testing.T) {
 
 func TestHebrewCalendarSchottenstein(t *testing.T) {
 	opts := hebcal.Options{
-		NoHolidays:        true,
-		YerushalmiYomi:    true,
-		YerushalmiEdition: hebcal.Schottenstein,
-		Start:             hdate.FromGregorian(2022, time.November, 14),
-		End:               hdate.FromGregorian(2028, time.August, 7),
+		NoHolidays:    true,
+		DailyLearning: []string{"yerushalmi-schottenstein"},
+		Start:         hdate.MustFromGregorian(2022, time.November, 14),
+		End:           hdate.MustFromGregorian(2028, time.August, 7),
 	}
 	events, err := hebcal.HebrewCalendar(&opts)
 	assert.Equal(t, nil, err)
@@ -163,22 +163,22 @@ func TestDailyLearningOption(t *testing.T) {
 	// The generic Options.DailyLearning []string surfaces any registered
 	// schedule by name through HebrewCalendar.
 	checkEvents(t, "en", &hebcal.Options{
-		Start:         hdate.FromGregorian(2014, time.December, 21),
-		End:           hdate.FromGregorian(2014, time.December, 21),
+		Start:         hdate.MustFromGregorian(2014, time.December, 21),
+		End:           hdate.MustFromGregorian(2014, time.December, 21),
 		NoHolidays:    true,
 		DailyLearning: []string{"929"},
 	}, []string{"2014-12-21 Genesis 1 (1)"})
 
 	checkEvents(t, "en", &hebcal.Options{
-		Start:         hdate.FromGregorian(1987, time.February, 1),
-		End:           hdate.FromGregorian(1987, time.February, 1),
+		Start:         hdate.MustFromGregorian(1987, time.February, 1),
+		End:           hdate.MustFromGregorian(1987, time.February, 1),
 		NoHolidays:    true,
 		DailyLearning: []string{"rambam1"},
 	}, []string{"1987-02-01 Kings and Wars 4"})
 
 	checkEvents(t, "en", &hebcal.Options{
-		Start:         hdate.FromGregorian(2020, time.July, 9),
-		End:           hdate.FromGregorian(2020, time.July, 9),
+		Start:         hdate.MustFromGregorian(2020, time.July, 9),
+		End:           hdate.MustFromGregorian(2020, time.July, 9),
 		NoHolidays:    true,
 		DailyLearning: []string{"rambam3"},
 	}, []string{"2020-07-09 Kings and Wars 10-12"})
@@ -186,10 +186,10 @@ func TestDailyLearningOption(t *testing.T) {
 
 func TestNachYomi(t *testing.T) {
 	opts := hebcal.Options{
-		Start:      hdate.FromGregorian(2022, time.January, 20),
-		End:        hdate.FromGregorian(2024, time.January, 31),
-		NoHolidays: true,
-		NachYomi:   true,
+		Start:         hdate.MustFromGregorian(2022, time.January, 20),
+		End:           hdate.MustFromGregorian(2024, time.January, 31),
+		NoHolidays:    true,
+		DailyLearning: []string{"nachYomi"},
 	}
 	events, err := hebcal.HebrewCalendar(&opts)
 	assert.Equal(t, nil, err)
@@ -952,13 +952,13 @@ func TestNachYomi(t *testing.T) {
 // untranslated description, the same string as Basename: consumers build
 // stable identifiers (iCalendar UIDs) from it, so it must not drift.
 func TestDescIsBasename(t *testing.T) {
-	hd := hdate.FromGregorian(2026, time.May, 3) // a Sunday in Pirkei Avot season
+	hd := hdate.MustFromGregorian(2026, time.May, 3) // a Sunday in Pirkei Avot season
 	names := dailylearning.Calendars()
 	assert.NotEmpty(t, names)
 	for _, name := range names {
 		found := false
 		for i := 0; i < 7 && !found; i++ {
-			ev := dailylearning.Lookup(name, hdate.FromRD(hd.Abs()+int64(i)), false)
+			ev := dailylearning.Lookup(name, hdate.MustFromRD(hd.Abs()+greg.RD(i)), false)
 			if ev == nil {
 				continue
 			}
@@ -983,19 +983,19 @@ func TestCategories(t *testing.T) {
 		hd   hdate.HDate
 		want []string
 	}{
-		{"929", hdate.FromGregorian(2014, time.December, 21), []string{"929"}},
-		{"dafYomi", hdate.FromGregorian(2024, time.January, 1), []string{"dafyomi"}},
-		{"mishnaYomi", hdate.FromGregorian(2024, time.January, 1), []string{"mishnayomi"}},
-		{"nachYomi", hdate.FromGregorian(2024, time.January, 1), []string{"nachyomi"}},
-		{"perekYomi", hdate.FromGregorian(2024, time.January, 1), []string{"perekYomi"}},
-		{"psalms", hdate.FromGregorian(2024, time.January, 1), []string{"dailyPsalms"}},
-		{"rambam1", hdate.FromGregorian(2024, time.January, 1), []string{"dailyRambam1"}},
-		{"rambam3", hdate.FromGregorian(2024, time.January, 1), []string{"dailyRambam3"}},
-		{"tanakhYomi", hdate.FromGregorian(2024, time.January, 1), []string{"tanakhYomi"}},
-		{"yerushalmi-vilna", hdate.FromGregorian(2024, time.January, 1), []string{"yerushalmi", "vilna"}},
-		{"yerushalmi-schottenstein", hdate.FromGregorian(2024, time.January, 1), []string{"yerushalmi", "schottenstein"}},
-		{"dafWeeklySunday", hdate.FromGregorian(2024, time.January, 7), []string{"dafWeekly"}},
-		{"pirkeiAvotSummer", hdate.FromGregorian(2024, time.May, 4), []string{"pirkeiAvotSummer"}},
+		{"929", hdate.MustFromGregorian(2014, time.December, 21), []string{"929"}},
+		{"dafYomi", hdate.MustFromGregorian(2024, time.January, 1), []string{"dafyomi"}},
+		{"mishnaYomi", hdate.MustFromGregorian(2024, time.January, 1), []string{"mishnayomi"}},
+		{"nachYomi", hdate.MustFromGregorian(2024, time.January, 1), []string{"nachyomi"}},
+		{"perekYomi", hdate.MustFromGregorian(2024, time.January, 1), []string{"perekYomi"}},
+		{"psalms", hdate.MustFromGregorian(2024, time.January, 1), []string{"dailyPsalms"}},
+		{"rambam1", hdate.MustFromGregorian(2024, time.January, 1), []string{"dailyRambam1"}},
+		{"rambam3", hdate.MustFromGregorian(2024, time.January, 1), []string{"dailyRambam3"}},
+		{"tanakhYomi", hdate.MustFromGregorian(2024, time.January, 1), []string{"tanakhYomi"}},
+		{"yerushalmi-vilna", hdate.MustFromGregorian(2024, time.January, 1), []string{"yerushalmi", "vilna"}},
+		{"yerushalmi-schottenstein", hdate.MustFromGregorian(2024, time.January, 1), []string{"yerushalmi", "schottenstein"}},
+		{"dafWeeklySunday", hdate.MustFromGregorian(2024, time.January, 7), []string{"dafWeekly"}},
+		{"pirkeiAvotSummer", hdate.MustFromGregorian(2024, time.May, 4), []string{"pirkeiAvotSummer"}},
 	}
 	for _, c := range cases {
 		ev := dailylearning.Lookup(c.name, c.hd, false)
